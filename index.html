@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Controle Financeiro Pessoal</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topo">
+    <div class="topo-conteudo">
+      <h1>💰 Meu Controle Financeiro</h1>
+      <div class="seletor-mes" aria-label="Seletor de mês">
+        <button type="button" id="mesAnterior" class="btn-icone" title="Mês anterior" aria-label="Mês anterior">‹</button>
+        <select id="selMes" aria-label="Mês"></select>
+        <select id="selAno" aria-label="Ano"></select>
+        <button type="button" id="mesSeguinte" class="btn-icone" title="Próximo mês" aria-label="Próximo mês">›</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Saldos -->
+    <section class="cartoes-saldo">
+      <div class="cartao">
+        <span class="cartao-titulo">Saldo inicial</span>
+        <div class="campo-saldo">
+          <span class="prefixo">R$</span>
+          <input type="text" id="saldoInicial" inputmode="decimal" autocomplete="off" aria-label="Saldo inicial do mês">
+        </div>
+        <div class="cartao-rodape">
+          <small id="dicaSaldoInicial" class="dica"></small>
+          <button type="button" id="usarSaldoAnterior" class="btn-link">Usar saldo final do mês anterior</button>
+        </div>
+      </div>
+      <div class="cartao">
+        <span class="cartao-titulo">Saldo final</span>
+        <strong id="saldoFinal" class="valor-grande">R$ 0,00</strong>
+        <small class="dica">Saldo inicial + ganhos − gastos</small>
+      </div>
+    </section>
+
+    <section class="totais">
+      <div class="total total-ganho">
+        <span>Total de ganhos</span>
+        <strong id="totalGanhos">R$ 0,00</strong>
+      </div>
+      <div class="total total-gasto">
+        <span>Total de gastos</span>
+        <strong id="totalGastos">R$ 0,00</strong>
+      </div>
+    </section>
+
+    <div class="grade">
+      <!-- Formulário -->
+      <section class="painel">
+        <h2 id="tituloForm">Novo lançamento</h2>
+        <form id="formLancamento" novalidate>
+          <div class="tipo-toggle" role="radiogroup" aria-label="Tipo">
+            <label class="opcao-tipo ganho">
+              <input type="radio" name="tipo" value="ganho"> <span>Ganho</span>
+            </label>
+            <label class="opcao-tipo gasto">
+              <input type="radio" name="tipo" value="gasto" checked> <span>Gasto</span>
+            </label>
+          </div>
+
+          <label class="campo">
+            <span>Descrição</span>
+            <input type="text" id="descricao" maxlength="60" placeholder="Ex.: Mercado da semana">
+            <small class="erro" id="erroDescricao"></small>
+          </label>
+
+          <div class="linha">
+            <label class="campo">
+              <span>Valor (R$)</span>
+              <input type="text" id="valor" inputmode="decimal" placeholder="0,00" autocomplete="off">
+              <small class="erro" id="erroValor"></small>
+            </label>
+            <label class="campo">
+              <span>Data</span>
+              <input type="date" id="data">
+              <small class="erro" id="erroData"></small>
+            </label>
+          </div>
+
+          <label class="campo" id="campoCategoria">
+            <span>Categoria</span>
+            <select id="categoria"></select>
+          </label>
+
+          <div class="acoes-form">
+            <button type="submit" id="btnSalvar" class="btn btn-primario">Adicionar</button>
+            <button type="button" id="btnCancelar" class="btn btn-secundario" hidden>Cancelar edição</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Resumo + gráfico -->
+      <section class="painel">
+        <h2>Gastos por categoria</h2>
+        <div class="grafico-wrap">
+          <canvas id="grafico" aria-label="Gráfico de gastos por categoria"></canvas>
+          <p id="graficoVazio" class="vazio">Nenhum gasto neste mês.</p>
+        </div>
+        <ul id="resumoCategorias" class="resumo"></ul>
+      </section>
+    </div>
+
+    <!-- Tabela -->
+    <section class="painel">
+      <div class="painel-cabecalho">
+        <h2>Lançamentos do mês</h2>
+        <label class="filtro">
+          <span>Filtrar:</span>
+          <select id="filtroCategoria"></select>
+        </label>
+      </div>
+      <div class="tabela-wrap">
+        <table class="tabela">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Descrição</th>
+              <th>Categoria</th>
+              <th class="num">Valor</th>
+              <th class="acoes-col">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="corpoTabela"></tbody>
+        </table>
+        <p id="tabelaVazia" class="vazio">Nenhum lançamento para mostrar.</p>
+      </div>
+    </section>
+
+    <!-- Extras -->
+    <section class="painel extras">
+      <h2>Exportar e backup</h2>
+      <div class="botoes-extras">
+        <button type="button" id="btnCSV" class="btn btn-secundario">⬇ Exportar mês em CSV</button>
+        <button type="button" id="btnBackup" class="btn btn-secundario">💾 Fazer backup (JSON)</button>
+        <button type="button" id="btnRestaurar" class="btn btn-secundario">📂 Restaurar backup</button>
+        <input type="file" id="arquivoBackup" accept="application/json,.json" hidden>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
